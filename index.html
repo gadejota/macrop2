@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REC2201 · P2 · Caderno de Estudo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     RESET + TOKENS
+     ============================================================ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:           #0E0B07;
+    --paper:        #14110C;
+    --paper-2:      #1C1813;
+    --line:         #2A241B;
+    --line-strong:  #3D3526;
+    --ink:          #F5EFE6;
+    --ink-mute:     #B8AC97;
+    --ink-dim:      #7A715F;
+    --gold:         #D4A574;
+    --gold-bright:  #E8C089;
+    --gold-deep:    #8B6F47;
+    --crimson:      #C3553A;
+    --crimson-soft: #9C4530;
+    --olive:        #8A9A5B;
+    --teal:         #4A8A8A;
+
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body:    'Geist', -apple-system, system-ui, sans-serif;
+    --font-mono:    'JetBrains Mono', ui-monospace, monospace;
+
+    --radius:    4px;
+    --radius-lg: 8px;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-weight: 400;
+    line-height: 1.65;
+    font-size: 16px;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse at top left, rgba(212, 165, 116, 0.04), transparent 50%),
+      radial-gradient(ellipse at bottom right, rgba(195, 85, 58, 0.03), transparent 50%);
+  }
+
+  /* paper grain */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.4;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.83 0 0 0 0 0.65 0 0 0 0 0.45 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ============================================================
+     LAYOUT
+     ============================================================ */
+  .layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 100vh;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    border-right: 1px solid var(--line);
+    background: var(--paper);
+    padding: 32px 24px;
+    overflow-y: auto;
+    z-index: 10;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 2px; }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-mark {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .brand-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 24px;
+    line-height: 1.1;
+    color: var(--ink);
+    font-style: italic;
+    letter-spacing: -0.02em;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--ink-dim);
+    margin-top: 4px;
+    font-family: var(--font-mono);
+  }
+
+  .nav-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin: 24px 0 12px;
+    padding-left: 4px;
+  }
+  .nav-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .nav-list a {
+    display: block;
+    padding: 8px 12px;
+    color: var(--ink-mute);
+    text-decoration: none;
+    font-size: 14px;
+    border-left: 2px solid transparent;
+    transition: all 0.2s ease;
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+  .nav-list a:hover {
+    color: var(--ink);
+    border-left-color: var(--gold);
+    background: rgba(212, 165, 116, 0.05);
+  }
+  .nav-list a.active {
+    color: var(--gold-bright);
+    border-left-color: var(--gold);
+    background: rgba(212, 165, 116, 0.08);
+  }
+  .nav-list a small {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-dim);
+    margin-top: 2px;
+  }
+
+  /* MAIN */
+  .main {
+    padding: 56px 64px 120px;
+    max-width: 980px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  /* ============================================================
+     HERO
+     ============================================================ */
+  .hero {
+    margin-bottom: 80px;
+    position: relative;
+  }
+  .hero-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hero-meta::before {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: var(--gold);
+  }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(48px, 8vw, 92px);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+    margin-bottom: 24px;
+  }
+  .hero h1 em {
+    font-style: italic;
+    font-weight: 300;
+    color: var(--gold);
+    font-variation-settings: 'opsz' 144;
+  }
+  .hero-lead {
+    font-size: 18px;
+    color: var(--ink-mute);
+    max-width: 620px;
+    line-height: 1.6;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-top: 48px;
+    padding: 24px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-stat {
+    border-right: 1px solid var(--line);
+    padding: 0 16px;
+  }
+  .hero-stat:last-child { border-right: none; }
+  .hero-stat-num {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 400;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .hero-stat-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    margin-top: 6px;
+  }
+
+  /* ============================================================
+     SECTIONS
+     ============================================================ */
+  section {
+    margin-bottom: 96px;
+    scroll-margin-top: 24px;
+  }
+  .sec-head {
+    margin-bottom: 40px;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .sec-num {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+  }
+  .sec-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 36px;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+  .sec-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  /* SUBSECTIONS */
+  .sub {
+    margin-bottom: 48px;
+  }
+  .sub-head {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 22px;
+    color: var(--ink);
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .sub-head::before {
+    content: '§';
+    color: var(--gold);
+    font-weight: 300;
+    font-size: 20px;
+  }
+
+  p { margin-bottom: 16px; color: var(--ink-mute); }
+  p strong { color: var(--ink); font-weight: 500; }
+  p em { color: var(--gold-bright); font-style: italic; }
+
+  ul, ol { margin: 16px 0 16px 24px; color: var(--ink-mute); }
+  li { margin-bottom: 8px; line-height: 1.65; }
+  li strong { color: var(--ink); }
+
+  /* CALLOUTS */
+  .callout {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--gold);
+    padding: 20px 24px;
+    margin: 24px 0;
+    border-radius: var(--radius);
+  }
+  .callout-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .callout.warn { border-left-color: var(--crimson); }
+  .callout.warn .callout-tag { color: var(--crimson); }
+  .callout.key  { border-left-color: var(--olive); }
+  .callout.key .callout-tag { color: var(--olive); }
+
+  /* FORMULA BOX */
+  .formula {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin: 20px 0;
+    font-family: var(--font-mono);
+    text-align: center;
+    position: relative;
+    overflow-x: auto;
+  }
+  .formula-label {
+    position: absolute;
+    top: -8px;
+    left: 16px;
+    background: var(--bg);
+    padding: 0 8px;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .formula .eq {
+    font-size: 18px;
+    color: var(--ink);
+    line-height: 1.8;
+  }
+  .formula .eq + .eq { margin-top: 8px; }
+  .formula sub, .formula sup { font-size: 0.7em; }
+  .formula .var { color: var(--gold-bright); }
+  .formula .op  { color: var(--ink-dim); }
+  .formula .note {
+    font-family: var(--font-body);
+    font-size: 12px;
+    color: var(--ink-dim);
+    margin-top: 12px;
+    font-style: italic;
+  }
+
+  /* TABLE */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-size: 14px;
+  }
+  th {
+    background: var(--paper-2);
+    text-align: left;
+    padding: 12px 16px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border-bottom: 1px solid var(--line-strong);
+  }
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-mute);
+    vertical-align: top;
+  }
+  td strong { color: var(--ink); }
+  tr:last-child td { border-bottom: none; }
+
+  /* CHART CONTAINER */
+  .chart {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin: 24px 0;
+  }
+  .chart-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    color: var(--ink);
+    margin-bottom: 4px;
+    font-style: italic;
+  }
+  .chart-sub {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+  .chart svg { width: 100%; height: auto; display: block; }
+
+  .chart-controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .chart-btn {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    color: var(--ink-mute);
+    padding: 8px 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .chart-btn:hover {
+    border-color: var(--gold);
+    color: var(--gold-bright);
+  }
+  .chart-btn.active {
+    background: var(--gold);
+    color: var(--bg);
+    border-color: var(--gold);
+    font-weight: 500;
+  }
+
+  /* TWO-COL */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin: 24px 0;
+  }
+
+  /* ============================================================
+     QUIZ
+     ============================================================ */
+  .quiz-intro {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    margin-bottom: 32px;
+    text-align: center;
+  }
+  .quiz-intro h3 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+  .quiz-intro p {
+    color: var(--ink-mute);
+    max-width: 540px;
+    margin: 0 auto 20px;
+  }
+
+  .question {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+    margin-bottom: 16px;
+    transition: border-color 0.3s;
+  }
+  .question.answered.correct   { border-color: var(--olive); }
+  .question.answered.incorrect { border-color: var(--crimson); }
+
+  .q-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .q-letter {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--gold);
+    line-height: 1;
+    min-width: 32px;
+    font-style: italic;
+  }
+  .q-text {
+    flex: 1;
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .q-options {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .q-opt {
+    flex: 1;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    color: var(--ink-mute);
+    padding: 12px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    border-radius: var(--radius);
+    transition: all 0.2s;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .q-opt:hover:not(:disabled) {
+    border-color: var(--gold);
+    color: var(--ink);
+  }
+  .q-opt:disabled { cursor: default; }
+  .q-opt.selected.correct {
+    background: rgba(138, 154, 91, 0.15);
+    border-color: var(--olive);
+    color: var(--olive);
+  }
+  .q-opt.selected.incorrect {
+    background: rgba(195, 85, 58, 0.12);
+    border-color: var(--crimson);
+    color: var(--crimson);
+  }
+  .q-opt.reveal {
+    border-color: var(--olive);
+    color: var(--olive);
+  }
+
+  .q-explain {
+    background: var(--paper-2);
+    border-left: 3px solid var(--gold);
+    padding: 16px 20px;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 14px;
+    color: var(--ink-mute);
+    line-height: 1.6;
+    display: none;
+    margin-top: 4px;
+  }
+  .q-explain.show { display: block; }
+  .q-explain strong { color: var(--ink); }
+  .q-explain em { color: var(--gold-bright); font-style: italic; }
+  .q-explain-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  /* RESULT */
+  .quiz-result {
+    background: var(--paper);
+    border: 2px solid var(--gold);
+    border-radius: var(--radius-lg);
+    padding: 40px;
+    margin-top: 32px;
+    text-align: center;
+    display: none;
+  }
+  .quiz-result.show { display: block; }
+  .result-score {
+    font-family: var(--font-display);
+    font-size: 88px;
+    font-weight: 300;
+    color: var(--gold);
+    line-height: 1;
+    font-style: italic;
+  }
+  .result-score small {
+    font-size: 32px;
+    color: var(--ink-dim);
+    font-style: normal;
+  }
+  .result-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: var(--ink-dim);
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+  .result-msg {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 22px;
+    color: var(--ink);
+    margin: 24px 0 12px;
+  }
+  .result-detail {
+    font-size: 14px;
+    color: var(--ink-mute);
+    max-width: 480px;
+    margin: 0 auto 24px;
+  }
+
+  .error-list {
+    text-align: left;
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .error-list h4 {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--crimson);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .error-item {
+    padding: 12px 16px;
+    background: rgba(195, 85, 58, 0.06);
+    border-left: 2px solid var(--crimson);
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--ink-mute);
+  }
+  .error-item strong { color: var(--ink); }
+
+  .topic-list {
+    text-align: left;
+    margin-top: 16px;
+  }
+  .topic-list h4 {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .topic-tag {
+    display: inline-block;
+    padding: 6px 12px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--gold-bright);
+    margin: 4px;
+  }
+
+  .quiz-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 24px;
+  }
+  .btn {
+    background: var(--gold);
+    color: var(--bg);
+    border: none;
+    padding: 12px 28px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: var(--radius);
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .btn:hover { background: var(--gold-bright); }
+  .btn.ghost {
+    background: transparent;
+    color: var(--ink-mute);
+    border: 1px solid var(--line-strong);
+  }
+  .btn.ghost:hover { color: var(--ink); border-color: var(--gold); }
+
+  /* PROGRESS */
+  .progress-bar {
+    height: 4px;
+    background: var(--paper-2);
+    border-radius: 2px;
+    overflow: hidden;
+    margin: 16px 0 32px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-deep), var(--gold));
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  /* FORMULA SHEET */
+  .sheet-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .sheet-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .sheet-card h4 {
+    font-family: var(--font-display);
+    font-size: 15px;
+    color: var(--gold);
+    margin-bottom: 12px;
+    font-style: italic;
+  }
+  .sheet-card .formula-mini {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--paper-2);
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+    border-left: 2px solid var(--gold-deep);
+  }
+  .sheet-card p {
+    font-size: 12px;
+    margin-top: 8px;
+    margin-bottom: 0;
+  }
+
+  /* FOOTER */
+  .foot {
+    margin-top: 120px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-dim);
+    letter-spacing: 0.1em;
+  }
+  .foot em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  /* MOBILE */
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar {
+      position: static;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+      padding: 24px;
+    }
+    .main { padding: 32px 24px 80px; }
+    .hero h1 { font-size: 52px; }
+    .hero-stats { grid-template-columns: repeat(2, 1fr); }
+    .hero-stat:nth-child(2) { border-right: none; }
+    .grid-2, .sheet-grid { grid-template-columns: 1fr; }
+  }
+
+  /* fade-in on load */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero { animation: fadeUp 0.7s ease-out; }
+  section { animation: fadeUp 0.7s ease-out backwards; }
+  section:nth-child(2) { animation-delay: 0.1s; }
+  section:nth-child(3) { animation-delay: 0.2s; }
+
+  /* SVG defaults */
+  .axis line, .axis path {
+    stroke: var(--line-strong);
+    stroke-width: 1;
+    fill: none;
+  }
+  .axis text {
+    fill: var(--ink-dim);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .curve { fill: none; stroke-width: 2; }
+  .label-text {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    fill: var(--ink);
+  }
+  .gridline { stroke: var(--line); stroke-dasharray: 2,3; stroke-width: 0.5; }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ============================================================
+       SIDEBAR
+       ============================================================ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">REC2201 · P2</div>
+      <div class="brand-title">Caderno de<br>Estudo</div>
+      <div class="brand-sub">Macro I · 2026/1</div>
+    </div>
+
+    <div class="nav-label">Teoria</div>
+    <ul class="nav-list">
+      <li><a href="#oa-da" data-target="oa-da">Modelo OA × DA <small>Derivação e álgebra</small></a></li>
+      <li><a href="#oa-modelos" data-target="oa-modelos">Modelos de OA <small>Lucas · Blanchard</small></a></li>
+      <li><a href="#politica" data-target="politica">PF e PM no OA-DA <small>Curto vs longo prazo</small></a></li>
+      <li><a href="#okun" data-target="okun">Lei de Okun</a></li>
+      <li><a href="#phillips" data-target="phillips">Curva de Phillips <small>Samuelson-Solow</small></a></li>
+      <li><a href="#phillips-acel" data-target="phillips-acel">Phillips Aceleracionista <small>Friedman-Phelps</small></a></li>
+      <li><a href="#sacrificio" data-target="sacrificio">Taxa de Sacrifício</a></li>
+    </ul>
+
+    <div class="nav-label">Prática</div>
+    <ul class="nav-list">
+      <li><a href="#quiz" data-target="quiz">Quiz · Lista II <small>13 questões V/F</small></a></li>
+      <li><a href="#formulario" data-target="formulario">Formulário</a></li>
+    </ul>
+  </aside>
+
+  <!-- ============================================================
+       MAIN
+       ============================================================ -->
+  <main class="main">
+
+    <!-- HERO -->
+    <header class="hero">
+      <div class="hero-meta">FEA-RP/USP · Prof. Renato Schwambach Vieira</div>
+      <h1>P2 · <em>Macro I</em><br>todo o conteúdo<br>num lugar só.</h1>
+      <p class="hero-lead">
+        Teoria condensada, gráficos para todos os modelos, e o quiz completo da Lista II
+        com explicação item-por-item. Pensado para revisão densa, leitura rápida
+        e identificação dos pontos onde você ainda erra.
+      </p>
+
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-num">5</div>
+          <div class="hero-stat-label">Tópicos centrais</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">13</div>
+          <div class="hero-stat-label">Questões da Lista II</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">4</div>
+          <div class="hero-stat-label">Gráficos interativos</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-num">∞</div>
+          <div class="hero-stat-label">Revisões</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============================================================
+         §1 — MODELO OA × DA
+         ============================================================ -->
+    <section id="oa-da">
+      <div class="sec-head">
+        <span class="sec-num">§ 01</span>
+        <h2 class="sec-title">Modelo <em>OA × DA</em></h2>
+      </div>
+
+      <div class="sub">
+        <div class="sub-head">A grande síntese: três horizontes de tempo</div>
+        <p>
+          O OA × DA é o modelo de <strong>médio prazo</strong>. Ele costura três visões da
+          determinação da renda agregada que parecem incompatíveis:
+        </p>
+        <table>
+          <thead>
+            <tr><th>Horizonte</th><th>Modelo</th><th>OA</th><th>Premissa sobre P</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Curto prazo</td><td><strong>Keynesiano simples / IS-LM</strong></td><td>Horizontal</td><td>P fixo</td></tr>
+            <tr><td>Médio prazo</td><td><strong>OA × DA</strong></td><td>Inclinação positiva</td><td>P flexível, expectativas se ajustam</td></tr>
+            <tr><td>Longo prazo</td><td><strong>Clássico</strong></td><td>Vertical em Y<sub>n</sub></td><td>Pleno emprego, expectativas corretas</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout">
+          <div class="callout-tag">Ponto crítico</div>
+          No OA × DA, expectativa de inflação <strong>π<sup>e</sup> ≠ 0</strong>. Por isso, a taxa
+          de juros relevante para o investimento é a real: <em>r = i − π<sup>e</sup></em>.
+          O IS-LM original tinha P fixo e π<sup>e</sup> = 0 ⇒ r = i.
+        </div>
+      </div>
+
+      <div class="sub">
+        <div class="sub-head">Derivação da DA a partir do IS-LM</div>
+        <p>
+          A demanda agregada nasce de uma pergunta direta: <em>o que acontece com a renda
+          de equilíbrio do IS-LM quando os preços variam?</em>
+        </p>
+
+        <p>A cadeia causal correta é <strong>P → Y</strong>:</p>
+
+        <div class="formula">
+          <div class="formula-label">Mecanismo da DA</div>
+          <div class="eq">P ↑ <span class="op">⇒</span> (M<sup>S</sup><sub>N</sub>/P) ↓ <span class="op">⇒</span> LM desloca p/ <span class="op">cima</span> <span class="op">⇒</span> r ↑ <span class="op">⇒</span> I ↓ <span class="op">⇒</span> Y ↓</div>
+          <div class="note">Logo: P e Y têm relação inversa ⇒ DA tem inclinação negativa</div>
+        </div>
+
+        <div class="chart">
+          <div class="chart-title">Derivação gráfica da DA</div>
+          <div class="chart-sub">Aumento de P desloca LM ↑, baixa Y. No gráfico inferior: ponto desce ao longo da DA.</div>
+          <svg viewBox="0 0 700 420" xmlns="http://www.w3.org/2000/svg">
+            <!-- Plot 1: IS-LM -->
+            <g transform="translate(40, 20)">
+              <text x="140" y="0" class="label-text" style="font-style:italic; fill: var(--gold);">IS-LM (preços flexíveis)</text>
+              <g class="axis">
+                <line x1="0" y1="180" x2="280" y2="180"/>
+                <line x1="0" y1="0" x2="0" y2="180"/>
+                <text x="285" y="184">Y</text>
+                <text x="-15" y="10">r</text>
+              </g>
+              <!-- IS -->
+              <line x1="20" y1="20" x2="270" y2="170" class="curve" stroke="#D4A574"/>
+              <text x="240" y="20" class="label-text" fill="#D4A574">IS</text>
+              <!-- LM0 -->
+              <path d="M 30,170 Q 90,140 140,100 T 270,40" class="curve" stroke="#4A8A8A"/>
+              <text x="270" y="55" class="label-text" fill="#4A8A8A">LM₀</text>
+              <!-- LM1 (após P↑) -->
+              <path d="M 50,170 Q 110,130 160,85 T 270,15" class="curve" stroke="#C3553A" stroke-dasharray="4,3"/>
+              <text x="270" y="20" class="label-text" fill="#C3553A">LM₁</text>
+              <!-- pontos -->
+              <circle cx="155" cy="95" r="3" fill="#F5EFE6"/>
+              <line x1="155" y1="95" x2="155" y2="180" class="gridline"/>
+              <line x1="0" y1="95" x2="155" y2="95" class="gridline"/>
+              <text x="148" y="195" class="label-text">Y₀</text>
+              <text x="-18" y="98" class="label-text">r₀</text>
+              <circle cx="115" cy="75" r="3" fill="#C3553A"/>
+              <line x1="115" y1="75" x2="115" y2="180" class="gridline"/>
+              <line x1="0" y1="75" x2="115" y2="75" class="gridline"/>
+              <text x="108" y="195" class="label-text" fill="#C3553A">Y₁</text>
+              <text x="-18" y="78" class="label-text" fill="#C3553A">r₁</text>
+            </g>
+
+            <!-- Plot 2: DA -->
+            <g transform="translate(380, 20)">
+              <text x="120" y="0" class="label-text" style="font-style:italic; fill: var(--gold);">Demanda Agregada</text>
+              <g class="axis">
+                <line x1="0" y1="180" x2="280" y2="180"/>
+                <line x1="0" y1="0" x2="0" y2="180"/>
+                <text x="285" y="184">Y</text>
+                <text x="-15" y="10">P</text>
+              </g>
+              <!-- DA -->
+              <path d="M 30,15 Q 100,80 270,170" class="curve" stroke="#D4A574"/>
+              <text x="240" y="170" class="label-text" fill="#D4A574">DA</text>
+              <!-- ponto 0 -->
+              <circle cx="155" cy="95" r="3" fill="#F5EFE6"/>
+              <line x1="155" y1="95" x2="155" y2="180" class="gridline"/>
+              <line x1="0" y1="95" x2="155" y2="95" class="gridline"/>
+              <text x="148" y="195" class="label-text">Y₀</text>
+              <text x="-18" y="98" class="label-text">P₀</text>
+              <!-- ponto 1 -->
+              <circle cx="115" cy="60" r="3" fill="#C3553A"/>
+              <line x1="115" y1="60" x2="115" y2="180" class="gridline"/>
+              <line x1="0" y1="60" x2="115" y2="60" class="gridline"/>
+              <text x="108" y="195" class="label-text" fill="#C3553A">Y₁</text>
+              <text x="-18" y="63" class="label-text" fill="#C3553A">P₁</text>
+              <!-- seta -->
+              <path d="M 155,95 Q 135,75 117,62" fill="none" stroke="#C3553A" stroke-width="1.5" marker-end="url(#arr)"/>
+            </g>
+
+            <defs>
+              <marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <polygon points="0 0, 6 3, 0 6" fill="#C3553A"/>
+              </marker>
+            </defs>
+          </svg>
+          <div class="chart-controls">
+            <span style="font-family: var(--font-mono); font-size: 11px; color: var(--ink-dim); letter-spacing: 0.1em; text-transform: uppercase;">P ↑ → LM ↑ → Y ↓</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub">
+        <div class="sub-head">Álgebra da DA</div>
+
+        <p>Sistema do IS-LM com inflação esperada:</p>
+        <div class="formula">
+          <div class="formula-label">Especificações</div>
+          <div class="eq" style="text-align: left; padding: 0 24px;">
+            C = C₀ + c₁·(Y − T) &nbsp;&nbsp;|&nbsp;&nbsp; I = I₀ − b·r<br>
+            (M/P)<sup>d</sup> = d₁·Y − d₂·i &nbsp;&nbsp;|&nbsp;&nbsp; M<sup>S</sup><sub>R</sub> = M<sup>S</sup><sub>N</sub>/P<br>
+            r = i − π<sup>e</sup> &nbsp;&nbsp;|&nbsp;&nbsp; Y = C + I + G
+          </div>
+        </div>
+
+        <p>Resolvendo a IS para i, a LM para i, e igualando:</p>
+
+        <div class="formula">
+          <div class="formula-label">DA — Y em função de P</div>
+          <div class="eq">
+            Y = <span style="display:inline-block; vertical-align: middle;">
+              <span style="border-bottom: 1px solid var(--ink); padding: 0 6px;">1/b</span><br>
+              <span style="padding: 0 6px;">d₁/d₂ + (1−c₁)/b</span>
+            </span>
+            · [C₀ − c₁·T̄ + I₀ + G + b·π<sup>e</sup>]
+            + <span style="display:inline-block; vertical-align: middle;">
+              <span style="border-bottom: 1px solid var(--ink); padding: 0 6px;">1/d₂</span><br>
+              <span style="padding: 0 6px;">d₁/d₂ + (1−c₁)/b</span>
+            </span>
+            · M<sup>S</sup><sub>N</sub>/P
+          </div>
+          <div class="note">Note: ∂Y/∂P &lt; 0 (DA tem inclinação negativa)</div>
+        </div>
+
+        <div class="callout key">
+          <div class="callout-tag">O que desloca a DA?</div>
+          Aumentam DA (deslocam p/ direita): <strong>G ↑, C₀ ↑, I₀ ↑, T ↓, M<sup>S</sup><sub>N</sub> ↑,
+          π<sup>e</sup> ↑</strong>. O caso de π<sup>e</sup> ↑ é importante: ele entra via o termo
+          <em>b·π<sup>e</sup></em> e reduz a taxa de juros real para um dado i nominal.
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         §2 — MODELOS DE OFERTA AGREGADA
+         ============================================================ -->
+    <section id="oa-modelos">
+      <div class="sec-head">
+        <span class="sec-num">§ 02</span>
+        <h2 class="sec-title">Modelos de <em>Oferta Agregada</em></h2>
+      </div>
+
+      <div class="sub">
+        <p>Toda OA com inclinação positiva tem a forma genérica:</p>
+        <div class="formula">
+          <div class="formula-label">Forma canônica da OA</div>
+          <div class="eq">Y = Y<sub>n</sub> + α·(P − P<sup>e</sup>)</div>
+          <div class="eq" style="margin-top: 12px;">ou, equivalentemente:</div>
+          <div class="eq">P = P<sup>e</sup> + γ·(Y − Y<sub>n</sub>), &nbsp;&nbsp; γ = 1/α</div>
+          <div class="note">Se P = P<sup>e</sup> ⇒ Y = Y<sub>n</sub> · Se P &gt; P<sup>e</sup> ⇒ Y &gt; Y<sub>n</sub></div>
+        </div>
+
+        <div class="callout">
+          <div class="callout-tag">Relação Y-u (definição)</div>
+          Y &gt; Y<sub>n</sub> ⇔ u &lt; u<sub>n</sub> · Y = Y<sub>n</sub> ⇔ u = u<sub>n</sub> · Y &lt; Y<sub>n</sub> ⇔ u &gt; u<sub>n</sub>
+        </div>
+      </div>
+
+      <div class="sub">
+        <div class="sub-head">Modelo de Lucas — informação imperfeita ("ilhas")</div>
+        <p>
+          A intuição é elegante: cada firma <em>i</em> vive em uma "ilha" e observa apenas
+          o seu preço <em>p<sub>i</sub></em>. Ela <strong>não sabe</strong>, no momento da decisão de
+          produção, se um aumento em <em>p<sub>i</sub></em> é:
+        </p>
+        <ul>
+          <li><strong>Mudança de preço relativo</strong> (só o produto dela subiu) → vale a pena produzir mais</li>
+          <li><strong>Aumento generalizado de preços</strong> (todos subiram) → não vale a pena</li>
+        </ul>
+
+        <p>A firma forma uma expectativa <em>p<sub>i</sub><sup>e</sup></em>:</p>
+        <div class="formula">
+          <div class="eq">p<sub>i</sub><sup>e</sup> = b·p<sub>i</sub> + (1−b)·p̂<sub>i</sub></div>
+          <div class="note">b = peso da própria ilha · p̂<sub>i</sub> = preço esperado das demais ilhas</div>
+        </div>
+
+        <p>Substituindo na oferta individual y<sub>i</sub> = y<sub>ni</sub> + h·(p<sub>i</sub> − p<sub>i</sub><sup>e</sup>) e agregando:</p>
+
+        <div class="formula">
+          <div class="formula-label">OA de Lucas — agregada</div>
+          <div class="eq">Y = Y<sub>n</sub> + α·(P − P<sup>e</sup>), &nbsp;&nbsp; α = h·(1−b)·N</div>
+          <div class="note">Apenas <em>surpresas</em> (P − P<sup>e</sup> ≠ 0) movem Y para fora de Y<sub>n</sub></div>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-tag">Implicação política</div>
+          Se os agentes têm expectativas racionais, política <strong>antecipada</strong> não
+          desloca Y — o agente já incorporou P<sup>e</sup>. Só política <em>surpresa</em> funciona.
+          Esta é a "ineficácia da política" (Lucas/Sargent).
+        </div>
+      </div>
+
+      <div class="sub">
+        <div class="sub-head">Modelo de Blanchard — PS × WS</div>
+        <p>Outra rota para a mesma forma funcional. Parte de duas equações:</p>
+
+        <div class="grid-2">
+          <div class="formula">
+            <div class="formula-label">Price Setting</div>
+            <div class="eq">P = (1 + μ)·W</div>
+            <div class="note">μ = mark-up; concorrência imperfeita</div>
+          </div>
+          <div class="formula">
+            <div class="formula-label">Wage Setting</div>
+            <div class="eq">W = P<sup>e</sup>·F(u, z)</div>
+            <div class="note">∂F/∂u &lt; 0 · ∂F/∂z &gt; 0</div>
+          </div>
+        </div>
+
+        <p>Substituindo WS em PS, com Y = N e N = (1 − u)·L:</p>
+        <div class="formula">
+          <div class="formula-label">OA de Blanchard</div>
+          <div class="eq">P = P<sup>e</sup>·(1 + μ)·F(1 − Y/L, z)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         §3 — POLÍTICA FISCAL E MONETÁRIA NO OA-DA
+         ============================================================ -->
+    <section id="politica">
+      <div class="sec-head">
+        <span class="sec-num">§ 03</span>
+        <h2 class="sec-title">PF e PM no <em>OA × DA</em></h2>
+      </div>
+
+      <p>
+        Toda política expansionista (fiscal ou monetária) <strong>aumenta Y no curto prazo</strong>,
+        mas o reajuste de P<sup>e</sup> faz a OA se deslocar para cima até Y voltar a Y<sub>n</sub>.
+        A diferença está em <em>o que muda permanentemente</em>:
+      </p>
+
+      <div class="chart">
+        <div class="chart-title">Simulador: efeitos de PFE e PME no OA × DA</div>
+        <div class="chart-sub">Clique para ver o ajuste: equilíbrio inicial → impacto → ajuste de expectativas</div>
+
+        <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg" id="policy-chart">
+          <g class="axis">
+            <line x1="60" y1="320" x2="660" y2="320"/>
+            <line x1="60" y1="40" x2="60" y2="320"/>
+            <text x="665" y="324">Y</text>
+            <text x="42" y="46">P</text>
+          </g>
+
+          <!-- Y_n vertical (longo prazo) -->
+          <line x1="350" y1="40" x2="350" y2="320" stroke="#7A715F" stroke-dasharray="3,4" stroke-width="1"/>
+          <text x="354" y="55" class="label-text" fill="#7A715F">Y<tspan font-size="9">n</tspan></text>
+
+          <!-- DA0 -->
+          <path d="M 90,80 Q 250,180 540,310" class="curve" stroke="#D4A574" id="da0"/>
+          <text x="540" y="318" class="label-text" fill="#D4A574">DA₀</text>
+
+          <!-- DA1 (deslocada à direita) -->
+          <path d="M 180,80 Q 340,180 630,310" class="curve" stroke="#C3553A" id="da1" style="opacity: 0;"/>
+          <text x="618" y="305" class="label-text" fill="#C3553A" id="da1-label" style="opacity: 0;">DA₁</text>
+
+          <!-- OA0 -->
+          <path d="M 90,300 Q 250,220 600,80" class="curve" stroke="#4A8A8A" id="oa0"/>
+          <text x="600" y="75" class="label-text" fill="#4A8A8A">OA₀</text>
+
+          <!-- OA1 (após ajuste de P^e) -->
+          <path d="M 90,260 Q 250,180 600,40" class="curve" stroke="#8A9A5B" id="oa1" stroke-dasharray="5,3" style="opacity: 0;"/>
+          <text x="595" y="35" class="label-text" fill="#8A9A5B" id="oa1-label" style="opacity: 0;">OA₁</text>
+
+          <!-- ponto E0 -->
+          <circle cx="350" cy="200" r="4" fill="#F5EFE6" id="e0"/>
+          <text x="356" y="195" class="label-text" id="e0-label">E₀</text>
+
+          <!-- ponto E1 (curto prazo) -->
+          <circle cx="425" cy="170" r="4" fill="#C3553A" id="e1" style="opacity: 0;"/>
+          <text x="432" y="165" class="label-text" fill="#C3553A" id="e1-label" style="opacity: 0;">E₁</text>
+
+          <!-- ponto E2 (longo prazo) -->
+          <circle cx="350" cy="135" r="4" fill="#8A9A5B" id="e2" style="opacity: 0;"/>
+          <text x="356" y="130" class="label-text" fill="#8A9A5B" id="e2-label" style="opacity: 0;">E₂</text>
+        </svg>
+
+        <div class="chart-controls">
+          <button class="chart-btn active" data-policy="0">Equilíbrio inicial</button>
+          <button class="chart-btn" data-policy="1">Choque (curto prazo)</button>
+          <button class="chart-btn" data-policy="2">Ajuste (longo prazo)</button>
+        </div>
+
+        <div id="policy-explain" style="margin-top: 16px; padding: 16px; background: var(--paper-2); border-radius: var(--radius); font-size: 13px; color: var(--ink-mute); border-left: 3px solid var(--gold);">
+          <strong style="color: var(--ink);">Equilíbrio inicial:</strong>
+          Y = Y<sub>n</sub>, P = P<sup>e</sup>. Economia operando no produto natural,
+          expectativas validadas.
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="callout">
+          <div class="callout-tag">PFE — G ↑ ou T ↓</div>
+          <strong>Curto prazo:</strong> Y ↑, P ↑, r ↑.<br>
+          <strong>Longo prazo:</strong> Y volta a Y<sub>n</sub>, mas <em>P e r ficam mais
+          altos permanentemente</em>. PFE gera <strong>crowding out total</strong>
+          no longo prazo (G ↑ é compensado por I ↓).
+        </div>
+        <div class="callout">
+          <div class="callout-tag">PME — M<sup>S</sup><sub>N</sub> ↑</div>
+          <strong>Curto prazo:</strong> Y ↑, P ↑, r ↓.<br>
+          <strong>Longo prazo:</strong> Y volta a Y<sub>n</sub>, r volta ao nível inicial,
+          <em>só P aumenta permanentemente</em>. Esta é a
+          <strong>neutralidade da moeda</strong> no longo prazo.
+        </div>
+      </div>
+
+      <div class="callout key">
+        <div class="callout-tag">Princípio fundamental</div>
+        Nem PF nem PM mudam o "centro de gravidade" da economia (Y<sub>n</sub>, u<sub>n</sub>).
+        Apenas <strong>políticas que afetem Y<sub>n</sub></strong> (oferta: produtividade,
+        capital humano, reformas estruturais) movem permanentemente a renda.
+      </div>
+    </section>
+
+    <!-- ============================================================
+         §4 — LEI DE OKUN
+         ============================================================ -->
+    <section id="okun">
+      <div class="sec-head">
+        <span class="sec-num">§ 04</span>
+        <h2 class="sec-title">Lei de <em>Okun</em></h2>
+      </div>
+
+      <p>
+        A Lei de Okun postula uma <strong>relação negativa entre desvios do produto
+        e desvios do desemprego</strong> em relação aos seus níveis naturais.
+        Duas versões equivalentes:
+      </p>
+
+      <div class="grid-2">
+        <div class="formula">
+          <div class="formula-label">Versão nível</div>
+          <div class="eq">(u<sub>t</sub> − u<sub>n</sub>) = −β·(Y<sub>t</sub> − Y<sub>n</sub>)</div>
+          <div class="note">Relaciona <em>nível</em> de Y ao desvio do desemprego</div>
+        </div>
+        <div class="formula">
+          <div class="formula-label">Versão taxa de crescimento</div>
+          <div class="eq">(u<sub>t</sub> − u<sub>n</sub>) = −β·(g<sub>y,t</sub> − g<sub>y,n</sub>)</div>
+          <div class="note">Relaciona <em>crescimento</em> de Y ao desvio do desemprego</div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="callout-tag">Leitura econômica</div>
+        Se o produto cresce <em>acima</em> do seu crescimento natural, o desemprego
+        cai em relação ao natural. O parâmetro <strong>β</strong> mede a intensidade
+        dessa transmissão (no original de Okun, β ≈ 0,5 para os EUA dos anos 60).
+        Y<sub>n</sub> e g<sub>y,n</sub> são exógenos e conhecidos pelos agentes.
+      </div>
+    </section>
+
+    <!-- ============================================================
+         §5 — CURVA DE PHILLIPS NÃO-ACELERACIONISTA
+         ============================================================ -->
+    <section id="phillips">
+      <div class="sec-head">
+        <span class="sec-num">§ 05</span>
+        <h2 class="sec-title">Curva de <em>Phillips</em></h2>
+      </div>
+
+      <p>
+        A versão geral combina três fontes de inflação: <strong>expectativas, pressão
+        do mercado de trabalho e choques</strong>:
+      </p>
+
+      <div class="formula">
+        <div class="formula-label">Curva de Phillips — versão geral</div>
+        <div class="eq">π<sub>t</sub> = π<sub>t</sub><sup>e</sup> − θ·(u<sub>t</sub> − u<sub>n</sub>) + ε<sub>t</sub></div>
+        <div class="note">π<sup>e</sup> = expectativa de inflação · ε = choque de oferta (E[ε]=0)</div>
+      </div>
+
+      <p>A inflação aparece por <strong>três motivos</strong>:</p>
+      <ol>
+        <li><strong>Expectativa</strong> (π<sup>e</sup>) — quando agentes esperam inflação, ela tende a se realizar (mecanismo de salários/preços)</li>
+        <li><strong>Pressão de demanda</strong> — desemprego abaixo do natural (u &lt; u<sub>n</sub>) gera inflação</li>
+        <li><strong>Choques</strong> — choques de oferta (petróleo, câmbio, clima)</li>
+      </ol>
+
+      <div class="sub" style="margin-top: 40px;">
+        <div class="sub-head">Versão Samuelson-Solow (não-aceleracionista)</div>
+        <p>
+          Premissa histórica dos anos 60: <strong>π<sup>e</sup> = 0</strong>. Os agentes não
+          incorporam inflação nas expectativas porque vinham de décadas de estabilidade.
+        </p>
+        <div class="formula">
+          <div class="eq">π<sub>t</sub> = −θ·(u<sub>t</sub> − u<sub>n</sub>) + ε<sub>t</sub></div>
+          <div class="note">Trade-off <strong>estável e permanente</strong> entre π e u — promessa quebrada nos anos 70</div>
+        </div>
+
+        <div class="chart">
+          <div class="chart-title">Phillips Samuelson-Solow: trade-off estável</div>
+          <div class="chart-sub">Sem ajuste de expectativas — uma única curva para sempre</div>
+          <svg viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg">
+            <g class="axis">
+              <line x1="60" y1="260" x2="560" y2="260"/>
+              <line x1="60" y1="20" x2="60" y2="260"/>
+              <text x="565" y="264">u</text>
+              <text x="42" y="26">π</text>
+            </g>
+            <!-- linha π=0 -->
+            <line x1="60" y1="180" x2="560" y2="180" stroke="#7A715F" stroke-dasharray="2,3" stroke-width="0.8"/>
+            <text x="42" y="184" class="label-text" fill="#7A715F">0</text>
+
+            <!-- u_n -->
+            <line x1="320" y1="20" x2="320" y2="260" stroke="#7A715F" stroke-dasharray="3,4" stroke-width="0.8"/>
+            <text x="312" y="278" class="label-text" fill="#7A715F">u<tspan font-size="9">n</tspan></text>
+
+            <!-- curva Phillips -->
+            <path d="M 100,40 Q 200,90 320,180 Q 440,250 540,255" class="curve" stroke="#D4A574"/>
+            <text x="490" y="240" class="label-text" fill="#D4A574">Phillips</text>
+
+            <!-- ponto natural -->
+            <circle cx="320" cy="180" r="4" fill="#F5EFE6"/>
+            <text x="328" y="175" class="label-text">π = 0, u = u<tspan font-size="9">n</tspan></text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         §6 — PHILLIPS ACELERACIONISTA
+         ============================================================ -->
+    <section id="phillips-acel">
+      <div class="sec-head">
+        <span class="sec-num">§ 06</span>
+        <h2 class="sec-title">Phillips <em>Aceleracionista</em></h2>
+      </div>
+
+      <p>
+        Versão Friedman-Phelps (final dos anos 60, ratificada nos anos 70 pela
+        estagflação). Hipótese-chave: <strong>expectativas adaptativas</strong>:
+      </p>
+
+      <div class="formula">
+        <div class="formula-label">Expectativas adaptativas</div>
+        <div class="eq">π<sub>t</sub><sup>e</sup> = π<sub>t−1</sub></div>
+        <div class="note">Agentes esperam que a inflação de hoje seja a de ontem</div>
+      </div>
+
+      <p>Substituindo na Phillips geral:</p>
+
+      <div class="formula">
+        <div class="formula-label">Phillips aceleracionista</div>
+        <div class="eq">π<sub>t</sub> = π<sub>t−1</sub> − θ·(u<sub>t</sub> − u<sub>n</sub>) + ε<sub>t</sub></div>
+        <div class="eq" style="margin-top: 12px;">ou:</div>
+        <div class="eq">π<sub>t</sub> − π<sub>t−1</sub> = −θ·(u<sub>t</sub> − u<sub>n</sub>) + ε<sub>t</sub></div>
+        <div class="note">A Phillips agora explica a <em>aceleração</em> da inflação, não o nível</div>
+      </div>
+
+      <div class="callout warn">
+        <div class="callout-tag">Diferença crucial</div>
+        Na versão original: u &lt; u<sub>n</sub> ⇒ <strong>inflação alta</strong>.<br>
+        Na aceleracionista: u &lt; u<sub>n</sub> ⇒ <strong>inflação crescente</strong> (acelerando).
+        Não basta ter inflação positiva — para manter o desemprego abaixo do natural,
+        a inflação precisa <em>aumentar continuamente</em>.
+      </div>
+
+      <div class="chart">
+        <div class="chart-title">Phillips com expectativas adaptativas</div>
+        <div class="chart-sub">Aumentos em π<sup>e</sup> deslocam a curva para cima — paralelo</div>
+        <svg viewBox="0 0 600 360" xmlns="http://www.w3.org/2000/svg">
+          <g class="axis">
+            <line x1="60" y1="300" x2="560" y2="300"/>
+            <line x1="60" y1="20" x2="60" y2="300"/>
+            <text x="565" y="304">u</text>
+            <text x="42" y="26">π</text>
+          </g>
+          <line x1="320" y1="20" x2="320" y2="300" stroke="#7A715F" stroke-dasharray="3,4" stroke-width="0.8"/>
+          <text x="312" y="318" class="label-text" fill="#7A715F">u<tspan font-size="9">n</tspan></text>
+
+          <!-- Phillips longo prazo (vertical) -->
+          <line x1="320" y1="20" x2="320" y2="300" stroke="#C3553A" stroke-width="2"/>
+          <text x="326" y="34" class="label-text" fill="#C3553A">Phillips<tspan x="326" dy="14">LP</tspan></text>
+
+          <!-- Phillips CP 1 (π^e = 0) -->
+          <path d="M 100,140 Q 200,180 320,220 Q 440,260 540,275" class="curve" stroke="#D4A574"/>
+          <text x="100" y="130" class="label-text" fill="#D4A574">PC(π<tspan font-size="9">e</tspan>=0)</text>
+
+          <!-- Phillips CP 2 (π^e maior) -->
+          <path d="M 100,80 Q 200,120 320,160 Q 440,200 540,215" class="curve" stroke="#E8C089"/>
+          <text x="100" y="68" class="label-text" fill="#E8C089">PC(π<tspan font-size="9">e</tspan>↑)</text>
+
+          <!-- Phillips CP 3 (π^e ainda maior) -->
+          <path d="M 100,30 Q 200,70 320,110 Q 440,150 540,165" class="curve" stroke="#E8C089" stroke-dasharray="3,3"/>
+
+          <!-- ponto u_n com diferentes π -->
+          <circle cx="320" cy="220" r="3" fill="#D4A574"/>
+          <circle cx="320" cy="160" r="3" fill="#E8C089"/>
+          <circle cx="320" cy="110" r="3" fill="#E8C089"/>
+
+          <!-- setas indicando deslocamento -->
+          <path d="M 200,180 L 200,130" stroke="#E8C089" stroke-width="1" fill="none" marker-end="url(#arr2)"/>
+          <defs>
+            <marker id="arr2" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+              <polygon points="0 0, 6 3, 0 6" fill="#E8C089"/>
+            </marker>
+          </defs>
+        </svg>
+      </div>
+
+      <div class="sub">
+        <div class="sub-head">Inexistência de trade-off no longo prazo</div>
+        <p>
+          Suponha que o governo queira manter <strong>u = u* &lt; u<sub>n</sub></strong>
+          (meta de desemprego abaixo do natural) via expansão monetária. O que acontece?
+        </p>
+        <ol>
+          <li>Em t=0: u = u<sub>n</sub>, π = 0, π<sup>e</sup> = 0</li>
+          <li>Em t=1: PM expande, u cai para u*. Pela Phillips: π<sub>1</sub> = 0 − θ·(u* − u<sub>n</sub>) &gt; 0</li>
+          <li>Em t=2: agentes ajustam π<sub>2</sub><sup>e</sup> = π<sub>1</sub>. Para manter u = u*, governo expande de novo. π<sub>2</sub> = π<sub>1</sub> − θ·(u* − u<sub>n</sub>) &gt; π<sub>1</sub></li>
+          <li>Em t=3: π<sub>3</sub> &gt; π<sub>2</sub> &gt; π<sub>1</sub>...</li>
+        </ol>
+        <p>
+          <strong>Conclusão:</strong> manter u abaixo do natural exige inflação cada vez
+          maior — impossível na prática. No longo prazo, a curva de Phillips é
+          <em>vertical em u = u<sub>n</sub></em>. <strong>Não há trade-off de longo prazo.</strong>
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         §7 — TAXA DE SACRIFÍCIO
+         ============================================================ -->
+    <section id="sacrificio">
+      <div class="sec-head">
+        <span class="sec-num">§ 07</span>
+        <h2 class="sec-title">Taxa de <em>Sacrifício</em></h2>
+      </div>
+
+      <p>
+        Quanto desemprego acima do natural é preciso "pagar" para <em>reduzir</em>
+        a inflação? Da Phillips aceleracionista:
+      </p>
+
+      <div class="formula">
+        <div class="eq">π<sub>t</sub> − π<sub>t−1</sub> = −θ·(u<sub>t</sub> − u<sub>n</sub>)</div>
+        <div class="eq" style="margin-top: 12px;">isolando o desvio do desemprego:</div>
+        <div class="eq">(u<sub>t</sub> − u<sub>n</sub>) = −(1/θ)·(π<sub>t</sub> − π<sub>t−1</sub>)</div>
+      </div>
+
+      <div class="callout key">
+        <div class="callout-tag">Resultado central</div>
+        Para reduzir π em 1 p.p., precisamos de <strong>1/θ</strong> p.p. de desemprego
+        acima do natural. Logo:
+        <ul style="margin-top: 8px;">
+          <li><strong>θ alto</strong> (Phillips mais <em>inclinada/vertical</em>) → sacrifício <em>menor</em></li>
+          <li><strong>θ baixo</strong> (Phillips mais <em>horizontal</em>) → sacrifício <em>maior</em></li>
+        </ul>
+      </div>
+
+      <div class="chart">
+        <div class="chart-title">Taxa de sacrifício: inclinação da Phillips importa</div>
+        <div class="chart-sub">θ maior à esquerda (curva íngreme) · θ menor à direita (curva achatada)</div>
+        <svg viewBox="0 0 700 280" xmlns="http://www.w3.org/2000/svg">
+          <!-- esquerdo: θ maior -->
+          <g transform="translate(20, 20)">
+            <text x="100" y="-5" class="label-text" fill="#D4A574" style="font-style:italic;">θ maior → sacrifício menor</text>
+            <g class="axis">
+              <line x1="40" y1="220" x2="320" y2="220"/>
+              <line x1="40" y1="20" x2="40" y2="220"/>
+              <text x="325" y="224">u</text>
+              <text x="22" y="26">π</text>
+            </g>
+            <line x1="180" y1="20" x2="180" y2="220" stroke="#7A715F" stroke-dasharray="3,4" stroke-width="0.8"/>
+            <text x="172" y="238" class="label-text" fill="#7A715F">u<tspan font-size="9">n</tspan></text>
+            <!-- curva íngreme -->
+            <path d="M 80,40 Q 130,80 180,120 Q 230,160 280,200" class="curve" stroke="#D4A574" stroke-width="2"/>
+            <!-- redução de inflação -->
+            <line x1="40" y1="80" x2="220" y2="80" stroke="#8A9A5B" stroke-dasharray="2,2"/>
+            <line x1="40" y1="140" x2="220" y2="140" stroke="#8A9A5B" stroke-dasharray="2,2"/>
+            <line x1="220" y1="80" x2="220" y2="220" stroke="#8A9A5B" stroke-dasharray="2,2"/>
+            <text x="22" y="85" class="label-text" fill="#8A9A5B">π₁</text>
+            <text x="22" y="145" class="label-text" fill="#8A9A5B">π₂</text>
+            <text x="216" y="238" class="label-text" fill="#8A9A5B">u'</text>
+          </g>
+
+          <!-- direito: θ menor -->
+          <g transform="translate(370, 20)">
+            <text x="100" y="-5" class="label-text" fill="#C3553A" style="font-style:italic;">θ menor → sacrifício maior</text>
+            <g class="axis">
+              <line x1="40" y1="220" x2="320" y2="220"/>
+              <line x1="40" y1="20" x2="40" y2="220"/>
+              <text x="325" y="224">u</text>
+              <text x="22" y="26">π</text>
+            </g>
+            <line x1="120" y1="20" x2="120" y2="220" stroke="#7A715F" stroke-dasharray="3,4" stroke-width="0.8"/>
+            <text x="112" y="238" class="label-text" fill="#7A715F">u<tspan font-size="9">n</tspan></text>
+            <!-- curva achatada -->
+            <path d="M 60,90 Q 130,110 200,130 Q 270,150 310,160" class="curve" stroke="#C3553A" stroke-width="2"/>
+            <!-- redução de inflação (mesmo intervalo) -->
+            <line x1="40" y1="80" x2="290" y2="80" stroke="#C3553A" stroke-dasharray="2,2"/>
+            <line x1="40" y1="140" x2="290" y2="140" stroke="#C3553A" stroke-dasharray="2,2"/>
+            <line x1="290" y1="80" x2="290" y2="220" stroke="#C3553A" stroke-dasharray="2,2"/>
+            <text x="22" y="85" class="label-text" fill="#C3553A">π₁</text>
+            <text x="22" y="145" class="label-text" fill="#C3553A">π₂</text>
+            <text x="286" y="238" class="label-text" fill="#C3553A">u''</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         QUIZ
+         ============================================================ -->
+    <section id="quiz">
+      <div class="sec-head">
+        <span class="sec-num">§ 08</span>
+        <h2 class="sec-title">Quiz · <em>Lista II</em></h2>
+      </div>
+
+      <div class="quiz-intro">
+        <h3>13 afirmações. Você diz V ou F.</h3>
+        <p>
+          Cada questão recebe explicação detalhada após sua resposta. Ao final,
+          identificamos os tópicos onde você ainda está fraco.
+        </p>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress"></div>
+        </div>
+        <div style="font-family: var(--font-mono); font-size: 11px; color: var(--ink-dim); letter-spacing: 0.1em;">
+          <span id="progress-text">0 / 13 respondidas</span>
+        </div>
+      </div>
+
+      <div id="quiz-list"></div>
+
+      <div class="quiz-result" id="result">
+        <div class="result-score"><span id="score-num">0</span><small>/13</small></div>
+        <div class="result-label">Acertos</div>
+        <div class="result-msg" id="result-msg">Resultado.</div>
+        <div class="result-detail" id="result-detail"></div>
+
+        <div class="error-list" id="error-list" style="display: none;">
+          <h4>Questões que você errou</h4>
+          <div id="error-items"></div>
+        </div>
+
+        <div class="topic-list" id="topic-list" style="display: none;">
+          <h4>Tópicos para revisar</h4>
+          <div id="topic-items"></div>
+        </div>
+
+        <div class="quiz-actions">
+          <button class="btn" onclick="resetQuiz()">Refazer Quiz</button>
+          <button class="btn ghost" onclick="document.getElementById('formulario').scrollIntoView({behavior: 'smooth'})">Ver Formulário</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         FORMULÁRIO
+         ============================================================ -->
+    <section id="formulario">
+      <div class="sec-head">
+        <span class="sec-num">§ 09</span>
+        <h2 class="sec-title"><em>Formulário</em> de revisão</h2>
+      </div>
+
+      <p>Todas as fórmulas essenciais num só lugar. Imprima ou revise no celular.</p>
+
+      <div class="sheet-grid">
+
+        <div class="sheet-card">
+          <h4>OA — Forma canônica</h4>
+          <div class="formula-mini">Y = Y<sub>n</sub> + α·(P − P<sup>e</sup>)</div>
+          <div class="formula-mini">P = P<sup>e</sup> + γ·(Y − Y<sub>n</sub>)</div>
+          <p>Surpresa positiva de preços ⇒ Y acima do natural</p>
+        </div>
+
+        <div class="sheet-card">
+          <h4>OA — Lucas (ilhas)</h4>
+          <div class="formula-mini">y<sub>i</sub> = y<sub>ni</sub> + h·(p<sub>i</sub> − p<sub>i</sub><sup>e</sup>)</div>
+          <div class="formula-mini">p<sub>i</sub><sup>e</sup> = b·p<sub>i</sub> + (1−b)·p̂<sub>i</sub></div>
+          <div class="formula-mini">α = h·(1−b)·N</div>
+          <p>Informação imperfeita entre ilhas</p>
+        </div>
+
+        <div class="sheet-card">
+          <h4>OA — Blanchard</h4>
+          <div class="formula-mini">P = (1+μ)·W &nbsp; (PS)</div>
+          <div class="formula-mini">W = P<sup>e</sup>·F(u, z) &nbsp; (WS)</div>
+          <div class="formula-mini">P = P<sup>e</sup>·(1+μ)·F(1−Y/L, z)</div>
+        </div>
+
+        <div class="sheet-card">
+          <h4>IS (com π<sup>e</sup>)</h4>
+          <div class="formula-mini">i = (1/b)·[C₀−c₁T̄+I₀+G+bπ<sup>e</sup>] − ((1−c₁)/b)·Y</div>
+          <p>Lembre: r = i − π<sup>e</sup></p>
+        </div>
+
+        <div class="sheet-card">
+          <h4>LM</h4>
+          <div class="formula-mini">i = −(1/d₂)·(M<sup>S</sup><sub>N</sub>/P) + (d₁/d₂)·Y</div>
+          <p>Se P ↑, M/P ↓, LM desloca para cima</p>
+        </div>
+
+        <div class="sheet-card">
+          <h4>DA</h4>
+          <div class="formula-mini" style="font-size: 12px;">Y = [1/b]/[d₁/d₂+(1−c₁)/b] · [C₀−c₁T̄+I₀+G+bπ<sup>e</sup>] + [1/d₂]/[d₁/d₂+(1−c₁)/b] · M<sup>S</sup><sub>N</sub>/P</div>
+          <p>P → Y é a leitura causal correta</p>
+        </div>
+
+        <div class="sheet-card">
+          <h4>Okun — versão nível</h4>
+          <div class="formula-mini">(u<sub>t</sub> − u<sub>n</sub>) = −β·(Y<sub>t</sub> − Y<sub>n</sub>)</div>
+          <p>Y acima do natural ⇒ u abaixo do natural</p>
+        </div>
+
+        <div class="sheet-card">
+          <h4>Okun — versão crescimento</h4>
+          <div class="formula-mini">(u<sub>t</sub> − u<sub>n</sub>) = −β·(g<sub>y,t</sub> − g<sub>y,n</sub>)</div>
+        </div>
+
+        <div class="sheet-card">
+          <h4>Phillips — geral</h4>
+          <div class="formula-mini">π<sub>t</sub> = π<sub>t</sub><sup>e</sup> − θ·(u<sub>t</sub> − u<sub>n</sub>) + ε<sub>t</sub></div>
+          <p>3 fontes: expectativa, desemprego, choque</p>
+        </div>
+
+        <div class="sheet-card">
+          <h4>Phillips — Samuelson-Solow</h4>
+          <div class="formula-mini">π<sub>t</sub> = −θ·(u<sub>t</sub> − u<sub>n</sub>) + ε<sub>t</sub></div>
+          <p>π<sup>e</sup> = 0 (não-aceleracionista)</p>
+        </div>
+
+        <div class="sheet-card">
+          <h4>Phillips — Friedman-Phelps</h4>
+          <div class="formula-mini">π<sub>t</sub> − π<sub>t−1</sub> = −θ·(u<sub>t</sub> − u<sub>n</sub>) + ε<sub>t</sub></div>
+          <p>π<sup>e</sup> = π<sub>t−1</sub> (aceleracionista)</p>
+        </div>
+
+        <div class="sheet-card">
+          <h4>Taxa de sacrifício</h4>
+          <div class="formula-mini">(u<sub>t</sub> − u<sub>n</sub>) = −(1/θ)·(π<sub>t</sub> − π<sub>t−1</sub>)</div>
+          <p>θ maior ⇒ sacrifício menor</p>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="foot">
+      <em>REC2201 · 2026/1</em> · Prof. Renato Schwambach Vieira · FEA-RP/USP<br>
+      Material de estudo · revisão para a P2
+    </div>
+
+  </main>
+</div>
+
+<!-- ============================================================
+     JS
+     ============================================================ -->
+<script>
+  // ----- QUESTIONS DATA -----
+  const questions = [
+    {
+      letter: 'A',
+      text: 'No modelo OA×DA, uma expansão monetária eleva o produto no curto prazo, mas não no longo prazo, devido ao ajuste das expectativas.',
+      answer: 'V',
+      topic: 'Política Monetária no OA×DA',
+      explain: '<strong>Verdadeiro.</strong> No curto prazo, a PME desloca a DA à direita e a LM para baixo, elevando Y e P. Mas como P > P<sup>e</sup>, os agentes <em>ajustam P<sup>e</sup> para cima</em>, deslocando a OA para cima até Y voltar a Y<sub>n</sub>. O efeito final é apenas elevação permanente de P — <strong>neutralidade da moeda no longo prazo</strong>.'
+    },
+    {
+      letter: 'B',
+      text: 'No modelo OA×DA, uma redução do déficit público eleva o produto e a taxa de juros no curto prazo, mas a longo prazo o produto retorna a seu nível natural.',
+      answer: 'F',
+      topic: 'Política Fiscal no OA×DA',
+      explain: '<strong>Falso.</strong> Uma redução do déficit (G ↓ ou T ↑) é política fiscal <em>contracionista</em>. Ela <strong>reduz</strong> Y e a taxa de juros no curto prazo (IS desloca para a esquerda, DA para a esquerda). A parte sobre o longo prazo está correta — Y volta a Y<sub>n</sub> — mas a direção do choque inicial está errada.'
+    },
+    {
+      letter: 'C',
+      text: 'No modelo OA×DA, um aumento no nível esperado de preços juntamente com um aumento dos gastos públicos elevam a taxa de juros e a renda no curto prazo.',
+      answer: 'F',
+      topic: 'Choques combinados de OA e DA',
+      explain: '<strong>Falso.</strong> O aumento de G eleva a DA (Y ↑, P ↑, r ↑). Mas o aumento em P<sup>e</sup> desloca a <em>OA para cima</em>, elevando P e <strong>reduzindo</strong> Y. O efeito sobre Y é ambíguo (depende das magnitudes), mas a afirmação garante que Y sobe — o que não está garantido. O efeito sobre r é positivo (ambos canais o aumentam), mas sobre Y não há garantia.'
+    },
+    {
+      letter: 'D',
+      text: 'O efeito Pigou faz com que a demanda agregada seja mais sensível às variações nos preços ao pressupor que o consumo das famílias também é influenciado por sua riqueza que, por sua vez, inclui o estoque real de moeda.',
+      answer: 'V',
+      topic: 'Mecanismos de transmissão da DA',
+      explain: '<strong>Verdadeiro.</strong> O efeito Pigou (efeito riqueza real) é um canal <em>adicional</em> pelo qual P afeta Y: se P cai, o valor real dos saldos monetários (M/P) sobe, aumentando a riqueza real das famílias, que <strong>consomem mais</strong>. Isso faz a DA ser <em>mais inclinada negativamente</em> — mais sensível a variações em P.'
+    },
+    {
+      letter: 'E',
+      text: 'A curva de oferta de Lucas considera que, em função da informação imperfeita/assimétrica entre os ofertantes ("ilhas"), os produtores não conseguem distinguir, caso o preço que ele recebe pelo seu produto aumente, qual parcela desse aumento se deve a aumento de preço relativo e qual parcela se deve a aumento do nível geral de preços.',
+      answer: 'V',
+      topic: 'Modelo de Lucas',
+      explain: '<strong>Verdadeiro.</strong> Esta é a essência do modelo de ilhas de Lucas. Cada firma observa apenas p<sub>i</sub> e precisa decidir, ex ante, se a alta é específica (mudança de preço relativo — vale produzir mais) ou geral (todos os preços subiram — não vale). Apenas <em>surpresas</em> de preço (P − P<sup>e</sup> ≠ 0) movem Y de Y<sub>n</sub>.'
+    },
+    {
+      letter: 'F',
+      text: 'A curva de Phillips postula a existência de uma relação inversa e estável entre a taxa de variação do salário nominal e a taxa de desemprego.',
+      answer: 'F',
+      topic: 'Definição da Curva de Phillips',
+      explain: '<strong>Falso.</strong> Cuidado com o detalhe: a relação <em>não é estável</em>. A versão original (Phillips, 1958) era entre <strong>salário nominal</strong> e desemprego, mas a versão moderna usa <strong>inflação</strong> e desemprego, e a relação <em>se desloca</em> conforme π<sup>e</sup> muda (versão aceleracionista). A palavra-chave que torna o item falso é <em>"estável"</em> — a curva se desloca com expectativas.'
+    },
+    {
+      letter: 'G',
+      text: 'Conforme a versão "geral" da curva de Phillips, a taxa de desemprego estará abaixo da sua taxa natural sempre que a inflação efetiva for menor que a inflação esperada.',
+      answer: 'F',
+      topic: 'Curva de Phillips — versão geral',
+      explain: '<strong>Falso.</strong> Da equação π<sub>t</sub> = π<sub>t</sub><sup>e</sup> − θ·(u<sub>t</sub> − u<sub>n</sub>), isolando: <em>π − π<sup>e</sup> = −θ·(u − u<sub>n</sub>)</em>. Logo, u &lt; u<sub>n</sub> ⇔ <strong>π &gt; π<sup>e</sup></strong>, não π &lt; π<sup>e</sup>. A afirmação inverte a direção.'
+    },
+    {
+      letter: 'H',
+      text: 'Com base na versão "geral" da curva de Phillips, a redução da inflação esperada não tem impacto sobre a relação entre inflação e desemprego.',
+      answer: 'F',
+      topic: 'Deslocamentos da Curva de Phillips',
+      explain: '<strong>Falso.</strong> Pela equação geral, π<sup>e</sup> é uma constante na relação entre π e u — quando π<sup>e</sup> muda, a curva inteira <em>se desloca paralelamente</em>. Redução de π<sup>e</sup> desloca a Phillips para <strong>baixo</strong>: para o mesmo u, a inflação será menor.'
+    },
+    {
+      letter: 'I',
+      text: 'Valendo a curva de Phillips, se a taxa de inflação é igual à taxa de inflação esperada, o desemprego é nulo.',
+      answer: 'F',
+      topic: 'Curva de Phillips — interpretação',
+      explain: '<strong>Falso.</strong> Se π = π<sup>e</sup>, então pela Phillips (sem choques): 0 = −θ·(u − u<sub>n</sub>), ou seja, <strong>u = u<sub>n</sub></strong> (desemprego natural), não u = 0. O desemprego natural é um nível positivo (desemprego friccional + estrutural). Desemprego zero não é viável nem desejável.'
+    },
+    {
+      letter: 'J',
+      text: 'Uma elevação das expectativas de inflação desloca a curva de Phillips para cima.',
+      answer: 'V',
+      topic: 'Deslocamentos da Curva de Phillips',
+      explain: '<strong>Verdadeiro.</strong> Pela equação geral, π<sup>e</sup> entra como intercepto. Se π<sup>e</sup> sobe, para qualquer nível de desemprego dado, π também sobe — a curva desloca <em>paralelamente para cima</em>. Este é o mecanismo central da estagflação dos anos 70.'
+    },
+    {
+      letter: 'K',
+      text: 'Segundo a versão Friedman-Phelps, a curva de Phillips passa a explicar a aceleração dos preços, e não simplesmente a taxa de inflação.',
+      answer: 'V',
+      topic: 'Versão aceleracionista (Friedman-Phelps)',
+      explain: '<strong>Verdadeiro.</strong> Com expectativas adaptativas (π<sup>e</sup> = π<sub>t−1</sub>), a Phillips vira: <em>π<sub>t</sub> − π<sub>t−1</sub> = −θ·(u − u<sub>n</sub>)</em>. O lado esquerdo é a <strong>variação</strong> (aceleração) da inflação. Por isso a versão é chamada "aceleracionista" — ela explica mudanças na taxa de inflação, não seu nível.'
+    },
+    {
+      letter: 'L',
+      text: 'Com base na versão aceleracionista, quanto mais horizontal for a curva de Phillips, menor será o sacrifício (mensurado pelo aumento do desemprego) decorrente do processo de redução da inflação.',
+      answer: 'F',
+      topic: 'Taxa de sacrifício',
+      explain: '<strong>Falso.</strong> É o <em>contrário</em>. Curva horizontal significa θ pequeno — para reduzir π em 1 p.p., preciso de <strong>1/θ p.p.</strong> de desemprego acima do natural. θ pequeno ⇒ 1/θ <em>grande</em> ⇒ <strong>sacrifício maior</strong>. Curva mais vertical (θ grande) = sacrifício menor.'
+    },
+    {
+      letter: 'M',
+      text: 'Para a versão aceleracionista, é uma inflação crescente, e não uma inflação alta, que está associada a uma menor taxa de desemprego (relativamente à taxa natural de desemprego).',
+      answer: 'V',
+      topic: 'Versão aceleracionista (Friedman-Phelps)',
+      explain: '<strong>Verdadeiro.</strong> Da equação aceleracionista: π<sub>t</sub> − π<sub>t−1</sub> &gt; 0 ⇔ u &lt; u<sub>n</sub>. O que importa para manter u abaixo do natural não é o nível de π, mas sua <em>variação positiva</em> (aceleração). Uma economia com π = 100% constante tem u = u<sub>n</sub>; uma economia com π subindo de 2% para 5% tem u &lt; u<sub>n</sub>.'
+    }
+  ];
+
+  // ----- RENDER QUIZ -----
+  const quizList = document.getElementById('quiz-list');
+  const userAnswers = {};
+
+  questions.forEach((q, idx) => {
+    const div = document.createElement('div');
+    div.className = 'question';
+    div.id = `q-${idx}`;
+    div.innerHTML = `
+      <div class="q-head">
+        <div class="q-letter">${q.letter}.</div>
+        <div class="q-text">${q.text}</div>
+      </div>
+      <div class="q-options">
+        <button class="q-opt" data-answer="V" data-idx="${idx}">Verdadeiro</button>
+        <button class="q-opt" data-answer="F" data-idx="${idx}">Falso</button>
+      </div>
+      <div class="q-explain" id="ex-${idx}">
+        <span class="q-explain-tag">Gabarito · ${q.answer === 'V' ? 'Verdadeiro' : 'Falso'}</span>
+        ${q.explain}
+      </div>
+    `;
+    quizList.appendChild(div);
+  });
+
+  // ----- QUIZ LOGIC -----
+  document.querySelectorAll('.q-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.dataset.idx);
+      const answer = btn.dataset.answer;
+      const correct = questions[idx].answer === answer;
+
+      // disable all options in this question
+      const question = document.getElementById(`q-${idx}`);
+      question.querySelectorAll('.q-opt').forEach(b => {
+        b.disabled = true;
+        if (b.dataset.answer === questions[idx].answer) {
+          if (b === btn) {
+            b.classList.add('selected', 'correct');
+          } else {
+            b.classList.add('reveal');
+          }
+        } else if (b === btn) {
+          b.classList.add('selected', 'incorrect');
+        }
+      });
+
+      // mark question
+      question.classList.add('answered', correct ? 'correct' : 'incorrect');
+
+      // show explanation
+      document.getElementById(`ex-${idx}`).classList.add('show');
+
+      userAnswers[idx] = answer;
+
+      // update progress
+      const answered = Object.keys(userAnswers).length;
+      document.getElementById('progress').style.width = (answered / questions.length * 100) + '%';
+      document.getElementById('progress-text').textContent = `${answered} / ${questions.length} respondidas`;
+
+      // if all answered, show result
+      if (answered === questions.length) {
+        setTimeout(showResult, 600);
+      }
+    });
+  });
+
+  function showResult() {
+    let score = 0;
+    const errors = [];
+    const errorTopics = new Set();
+
+    questions.forEach((q, idx) => {
+      if (userAnswers[idx] === q.answer) {
+        score++;
+      } else {
+        errors.push({ idx, q });
+        errorTopics.add(q.topic);
+      }
+    });
+
+    document.getElementById('score-num').textContent = score;
+    const pct = score / questions.length;
+    let msg, detail;
+    if (pct === 1) {
+      msg = 'Gabaritou.';
+      detail = 'Conhecimento sólido em todos os tópicos. Use o formulário para revisão final.';
+    } else if (pct >= 0.85) {
+      msg = 'Excelente.';
+      detail = 'Conhecimento sólido. Foque nas poucas questões erradas para fechar lacunas pontuais.';
+    } else if (pct >= 0.7) {
+      msg = 'Bom desempenho.';
+      detail = 'Bem encaminhado, mas tem pontos a reforçar. Revise os tópicos abaixo antes da prova.';
+    } else if (pct >= 0.5) {
+      msg = 'Atenção.';
+      detail = 'Conhecimento parcial. Releia as seções de teoria correspondentes aos tópicos errados.';
+    } else {
+      msg = 'Estude mais.';
+      detail = 'Volte à teoria e refaça os exercícios. A P2 exige domínio dos modelos OA-DA e Phillips.';
+    }
+    document.getElementById('result-msg').textContent = msg;
+    document.getElementById('result-detail').textContent = detail;
+
+    // errors
+    if (errors.length > 0) {
+      const errorList = document.getElementById('error-list');
+      const errorItems = document.getElementById('error-items');
+      errorItems.innerHTML = errors.map(e =>
+        `<div class="error-item">
+          <strong>${e.q.letter}.</strong> Você marcou <strong>${userAnswers[e.idx] === 'V' ? 'Verdadeiro' : 'Falso'}</strong>,
+          mas o correto é <strong>${e.q.answer === 'V' ? 'Verdadeiro' : 'Falso'}</strong>. ·
+          <em style="color: var(--gold-bright);">${e.q.topic}</em>
+        </div>`
+      ).join('');
+      errorList.style.display = 'block';
+
+      // topics
+      const topicList = document.getElementById('topic-list');
+      const topicItems = document.getElementById('topic-items');
+      topicItems.innerHTML = Array.from(errorTopics).map(t => `<span class="topic-tag">${t}</span>`).join('');
+      topicList.style.display = 'block';
+    } else {
+      document.getElementById('error-list').style.display = 'none';
+      document.getElementById('topic-list').style.display = 'none';
+    }
+
+    const result = document.getElementById('result');
+    result.classList.add('show');
+    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function resetQuiz() {
+    Object.keys(userAnswers).forEach(k => delete userAnswers[k]);
+    document.querySelectorAll('.question').forEach(q => {
+      q.classList.remove('answered', 'correct', 'incorrect');
+    });
+    document.querySelectorAll('.q-opt').forEach(b => {
+      b.disabled = false;
+      b.classList.remove('selected', 'correct', 'incorrect', 'reveal');
+    });
+    document.querySelectorAll('.q-explain').forEach(e => e.classList.remove('show'));
+    document.getElementById('result').classList.remove('show');
+    document.getElementById('progress').style.width = '0%';
+    document.getElementById('progress-text').textContent = '0 / 13 respondidas';
+    document.getElementById('quiz').scrollIntoView({ behavior: 'smooth' });
+  }
+  window.resetQuiz = resetQuiz;
+
+  // ----- POLICY CHART (interactive) -----
+  const policyBtns = document.querySelectorAll('[data-policy]');
+  const policyExplain = document.getElementById('policy-explain');
+
+  const policyStates = [
+    {
+      e0: 1, e1: 0, e2: 0, da1: 0, oa1: 0,
+      explain: '<strong style="color: var(--ink);">Equilíbrio inicial:</strong> Y = Y<sub>n</sub>, P = P<sup>e</sup>. Economia operando no produto natural, expectativas validadas.'
+    },
+    {
+      e0: 1, e1: 1, e2: 0, da1: 1, oa1: 0,
+      explain: '<strong style="color: var(--ink);">Curto prazo (E₁):</strong> Choque expansionista (PFE ou PME) desloca DA para a direita. Y sobe acima de Y<sub>n</sub>, P sobe. Como P > P<sup>e</sup>, há pressão para revisão das expectativas.'
+    },
+    {
+      e0: 1, e1: 1, e2: 1, da1: 1, oa1: 1,
+      explain: '<strong style="color: var(--ink);">Longo prazo (E₂):</strong> Agentes ajustam P<sup>e</sup> ↑, OA desloca para cima até Y voltar a Y<sub>n</sub>. <em>Y volta ao natural</em>, mas P fica permanentemente mais alto. Se foi PFE, r também fica mais alto (crowding out total). Se foi PME, r volta ao nível inicial (neutralidade da moeda).'
+    }
+  ];
+
+  policyBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      policyBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const state = policyStates[parseInt(btn.dataset.policy)];
+
+      document.getElementById('e0').style.opacity = state.e0;
+      document.getElementById('e0-label').style.opacity = state.e0;
+      document.getElementById('e1').style.opacity = state.e1;
+      document.getElementById('e1-label').style.opacity = state.e1;
+      document.getElementById('e2').style.opacity = state.e2;
+      document.getElementById('e2-label').style.opacity = state.e2;
+      document.getElementById('da1').style.opacity = state.da1;
+      document.getElementById('da1-label').style.opacity = state.da1;
+      document.getElementById('oa1').style.opacity = state.oa1;
+      document.getElementById('oa1-label').style.opacity = state.oa1;
+
+      policyExplain.innerHTML = state.explain;
+    });
+  });
+
+  // ----- SIDEBAR ACTIVE LINK ON SCROLL -----
+  const navLinks = document.querySelectorAll('.nav-list a');
+  const sections = Array.from(navLinks).map(l => document.getElementById(l.dataset.target));
+
+  function updateActive() {
+    let active = sections[0];
+    const scrollY = window.scrollY + 200;
+    sections.forEach(s => {
+      if (s && s.offsetTop <= scrollY) active = s;
+    });
+    navLinks.forEach(l => {
+      l.classList.toggle('active', active && l.dataset.target === active.id);
+    });
+  }
+  window.addEventListener('scroll', updateActive, { passive: true });
+  updateActive();
+</script>
+
+</body>
+</html>
